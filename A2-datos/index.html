@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Actividad 02 - Objetos, Arrays y JSON</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background-color: #0f172a;
+      color: #f8fafc;
+      max-width: 900px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      line-height: 1.5;
+    }
+    h1, h2 { color: #38bdf8; }
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1rem;
+    }
+    pre {
+      background: #020617;
+      color: #a5f3fc;
+      padding: 1rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.88rem;
+    }
+    .badge {
+      display: inline-block;
+      background: #0284c7;
+      color: #fff;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <h1>Actividad 02 · Objetos, arrays y JSON</h1>
+  <p>Catálogo de Hardware y Periféricos — Resultados procesados con <code>filter</code>, <code>map</code>, <code>reduce</code> y <code>localStorage</code>.</p>
+
+  <div class="card">
+    <h2>1. Resumen calculado con reduce()</h2>
+    <div id="resumen-totales"></div>
+  </div>
+
+  <div class="card">
+    <h2>2. Productos con stock disponible (filter + map)</h2>
+    <ul id="lista-disponibles"></ul>
+  </div>
+
+  <div class="card">
+    <h2>3. Datos recuperados desde localStorage con JSON.parse()</h2>
+    <pre id="salida-json"></pre>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
