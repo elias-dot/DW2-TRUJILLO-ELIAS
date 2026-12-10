@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Actividad 04 - Consumo de API con Axios</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 900px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      background-color: #f4f6f9;
+      color: #333;
+    }
+    h1 {
+      text-align: center;
+      color: #2c3e50;
+      margin-bottom: 1.5rem;
+    }
+    .estado-carga {
+      text-align: center;
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: #2563eb;
+      background: #eff6ff;
+      padding: 1.2rem;
+      border-radius: 8px;
+      border: 1px solid #bfdbfe;
+    }
+    .estado-error {
+      text-align: center;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #b91c1c;
+      background: #fee2e2;
+      padding: 1.2rem;
+      border-radius: 8px;
+      border: 1px solid #f87171;
+    }
+    .grid-usuarios {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1rem;
+    }
+    .tarjeta {
+      background: #ffffff;
+      padding: 1.25rem;
+      border-radius: 8px;
+      border-left: 5px solid #5a29e4;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+    .tarjeta h3 {
+      margin: 0 0 0.6rem 0;
+      color: #1e293b;
+      font-size: 1.1rem;
+    }
+    .tarjeta p {
+      margin: 0.35rem 0;
+      color: #475569;
+      font-size: 0.95rem;
+    }
+    .etiqueta {
+      font-weight: 600;
+      color: #334155;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="app">
+    <h1>Directorio de Usuarios (Axios + Vue 3)</h1>
+
+    <!-- 2. Mensaje visible mientras llegan los datos -->
+    <div v-if="cargando" class="estado-carga">
+      Cargando...
+    </div>
+
+    <!-- 4. Mensaje visible si la petición falla (catch) -->
+    <div v-else-if="error" class="estado-error">
+      ⚠️ {{ error }}
+    </div>
+
+    <!-- 3. Renderizado de los 10 usuarios como tarjetas -->
+    <div v-else class="grid-usuarios">
+      <div class="tarjeta" v-for="usuario in usuarios" :key="usuario.id">
+        <h3>{{ usuario.name }}</h3>
+        <p><span class="etiqueta">Email:</span> {{ usuario.email }}</p>
+        <p><span class="etiqueta">Ciudad:</span> {{ usuario.address.city }}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- CDNs de Vue 3 y Axios -->
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
