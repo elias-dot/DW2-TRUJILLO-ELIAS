@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Actividad 03 - DOM, Eventos y Formularios con Vue</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 850px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      background-color: #f4f6f9;
+      color: #333;
+    }
+    h1 { text-align: center; color: #2c3e50; }
+    .panel {
+      background: #fff;
+      padding: 1.5rem;
+      border-radius: 8px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+      margin-bottom: 1.5rem;
+    }
+    .form-group { margin-bottom: 1rem; }
+    label { display: block; font-weight: 600; margin-bottom: 0.4rem; }
+    input, textarea {
+      width: 100%;
+      padding: 0.6rem;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      box-sizing: border-box;
+      font-size: 1rem;
+    }
+    button {
+      background-color: #42b883; /* Color oficial de Vue */
+      color: white;
+      border: none;
+      padding: 0.7rem 1.2rem;
+      border-radius: 5px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:hover { background-color: #359469; }
+    .error-msg {
+      background-color: #fee2e2;
+      color: #b91c1c;
+      padding: 0.75rem;
+      border-radius: 5px;
+      margin-bottom: 1rem;
+      border: 1px solid #f87171;
+    }
+    .grid-tarjetas {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 1rem;
+    }
+    .tarjeta {
+      background: #fff;
+      padding: 1.2rem;
+      border-radius: 8px;
+      border-left: 5px solid #42b883;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+    }
+    .tarjeta h3 { margin: 0 0 0.5rem 0; color: #2c3e50; }
+    .tarjeta p { margin: 0 0 0.8rem 0; color: #555; font-size: 0.95rem; }
+    .badge {
+      display: inline-block;
+      background: #e2e8f0;
+      padding: 0.2rem 0.6rem;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="app">
+    <h1>Gestor de Tarjetas </h1>
+
+    <!-- 3. Formulario con validación y envío sin recargar -->
+    <div class="panel">
+      <h2>Agregar Nueva Tarjeta</h2>
+      
+      <!-- Mensaje visible de validación -->
+      <div v-if="mensajeError" class="error-msg">
+        ⚠️ {{ mensajeError }}
+      </div>
+
+      <form @submit.prevent="agregarTarjeta">
+        <div class="form-group">
+          <label for="titulo">Título:</label>
+          <input type="text" id="titulo" v-model="nuevoTitulo" placeholder="Ej. Vue.js 3">
+        </div>
+        <div class="form-group">
+          <label for="categoria">Categoría:</label>
+          <input type="text" id="categoria" v-model="nuevaCategoria" placeholder="Ej. Frontend">
+        </div>
+        <div class="form-group">
+          <label for="descripcion">Descripción:</label>
+          <textarea id="descripcion" rows="2" v-model="nuevaDescripcion" placeholder="Breve descripción..."></textarea>
+        </div>
+        <button type="submit">Agregar Tarjeta</button>
+      </form>
+    </div>
+
+    <!-- 2. Buscador en tiempo real con el evento input -->
+    <div class="panel">
+      <label for="buscador">Buscar tarjetas:</label>
+      <input 
+        type="text" 
+        id="buscador" 
+        :value="textoBusqueda" 
+        @input="textoBusqueda = $event.target.value" 
+        placeholder="Escribe para filtrar por título o categoría..."
+      >
+    </div>
+
+    <!-- 1. Renderizado dinámico del array como tarjetas -->
+    <div class="grid-tarjetas" v-if="tarjetasFiltradas.length > 0">
+      <div class="tarjeta" v-for="item in tarjetasFiltradas" :key="item.id">
+        <h3>{{ item.titulo }}</h3>
+        <p>{{ item.descripcion }}</p>
+        <span class="badge">{{ item.categoria }}</span>
+      </div>
+    </div>
+    <p v-else style="text-align: center; color: #666;">
+      No se encontraron tarjetas que coincidan con tu búsqueda.
+    </p>
+  </div>
+
+  <!-- CDN de Vue 3 solicitado -->
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
