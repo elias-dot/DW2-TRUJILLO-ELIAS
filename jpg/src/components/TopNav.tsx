@@ -1,14 +1,15 @@
-import { Menu, Search, Sparkles, X } from 'lucide-react';
+import { ArrowUpRight, Menu, Search, Sparkles, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import logoGaultier from '../assets/images/jean.png';
-import { GenderCategory } from '../data/fragrances';
+import { FragranceItem, GenderCategory } from '../data/fragrances';
 
 interface TopNavProps {
   activeNav: string;
   accentHex: string;
   searchQuery: string;
+  searchResults: FragranceItem[];
   onSearchChange: (value: string) => void;
-  onSearchSubmit?: () => void;
+  onSelectSearchResult: (fragrance: FragranceItem) => void;
   onNavigate: (targetId: string, genderFilter?: GenderCategory | 'all') => void;
 }
 
@@ -16,8 +17,9 @@ export default function TopNav({
   activeNav,
   accentHex,
   searchQuery,
+  searchResults,
   onSearchChange,
-  onSearchSubmit,
+  onSelectSearchResult,
   onNavigate,
 }: TopNavProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -35,7 +37,14 @@ export default function TopNav({
     genderFilter?: GenderCategory | 'all',
   ) => {
     setMobileOpen(false);
+    setSearchOpen(false);
     onNavigate(targetId, genderFilter);
+  };
+
+  const handleChooseFragrance = (fragrance: FragranceItem) => {
+    setSearchOpen(false);
+    setMobileOpen(false);
+    onSelectSearchResult(fragrance);
   };
 
   const navItems: {
@@ -51,6 +60,8 @@ export default function TopNav({
     { id: 'campana', label: 'Campaña', targetId: 'campana' },
   ];
 
+  const hasQuery = searchQuery.trim().length > 0;
+
   return (
     <header className="fixed inset-x-0 top-0 z-40 border-b border-white/[0.08] bg-[#07070B]/92 backdrop-blur-md">
       <div className="grid w-full grid-cols-3 items-center gap-4 px-6 py-3.5 md:px-12 lg:px-16">
@@ -58,7 +69,10 @@ export default function TopNav({
         <div className="flex items-center justify-start gap-3">
           <button
             type="button"
-            onClick={() => setMobileOpen((prev) => !prev)}
+            onClick={() => {
+              setSearchOpen(false);
+              setMobileOpen((prev) => !prev);
+            }}
             aria-label={mobileOpen ? 'Cerrar menú' : 'Abrir menú'}
             aria-expanded={mobileOpen}
             className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/15 bg-white/[0.04] text-[#F7F4EC] transition-colors hover:bg-white/10 lg:hidden"
@@ -115,7 +129,10 @@ export default function TopNav({
         <div className="flex shrink-0 items-center justify-end gap-2.5">
           <button
             type="button"
-            onClick={() => setSearchOpen((prev) => !prev)}
+            onClick={() => {
+              setMobileOpen(false);
+              setSearchOpen((prev) => !prev);
+            }}
             aria-label={searchOpen ? 'Cerrar buscador' : 'Abrir buscador'}
             aria-expanded={searchOpen}
             className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-white/[0.04] text-[#F7F4EC] transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
@@ -145,43 +162,85 @@ export default function TopNav({
         </div>
       </div>
 
-      {/* Barra de búsqueda desplegable en la parte superior */}
+      {/* Buscador con sugerencias en vivo mientras escribes */}
       {searchOpen && (
-        <div className="border-t border-white/[0.08] bg-[#09090F]/98 px-6 py-3 md:px-12 lg:px-16">
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              onSearchSubmit?.();
-            }}
-            className="mx-auto flex max-w-2xl items-center gap-2"
-          >
-            <Search className="h-4 w-4 shrink-0 text-[#B8B4AA]" />
-            <input
-              ref={searchInputRef}
-              type="text"
-              value={searchQuery}
-              onChange={(e) => onSearchChange(e.target.value)}
-              placeholder="Buscar fragancia (ej. Le Male, Scandal, Divine, vainilla)..."
-              aria-label="Buscar fragancia"
-              className="w-full bg-transparent py-1.5 text-sm text-[#F7F4EC] placeholder-[#8E8A80] focus:outline-none"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => onSearchChange('')}
-                className="text-xs text-[#B8B4AA] transition-colors hover:text-white"
-              >
-                Limpiar
-              </button>
-            )}
-            <button
-              type="submit"
-              className="shrink-0 rounded-md px-3 py-1.5 text-xs font-semibold text-[#07070B] transition-opacity hover:opacity-90"
-              style={{ backgroundColor: accentHex }}
+        <div className="border-t border-white/[0.08] bg-[#09090F]/98 px-6 py-3.5 md:px-12 lg:px-16">
+          <div className="mx-auto max-w-2xl">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (searchResults.length > 0) {
+                  handleChooseFragrance(searchResults[0]);
+                } else {
+                  setSearchOpen(false);
+                  onNavigate('colecciones', 'all');
+                }
+              }}
+              className="flex items-center gap-2 rounded-lg border border-white/15 bg-white/[0.04] px-3.5 py-2"
             >
-              Buscar
-            </button>
-          </form>
+              <Search className="h-4 w-4 shrink-0 text-[#B8B4AA]" />
+              <input
+                ref={searchInputRef}
+                type="text"
+                value={searchQuery}
+                onChange={(e) => onSearchChange(e.target.value)}
+                placeholder="Escribe un perfume o nota (ej. Le Male, Scandal, Divine, vainilla)..."
+                aria-label="Buscar fragancia"
+                className="w-full bg-transparent text-sm text-[#F7F4EC] placeholder-[#8E8A80] focus:outline-none"
+              />
+              {hasQuery && (
+                <button
+                  type="button"
+                  onClick={() => onSearchChange('')}
+                  aria-label="Limpiar texto"
+                  className="text-xs text-[#B8B4AA] transition-colors hover:text-white"
+                >
+                  Limpiar
+                </button>
+              )}
+              <button
+                type="submit"
+                className="shrink-0 rounded-md px-3 py-1.5 text-xs font-semibold text-[#07070B] transition-opacity hover:opacity-90"
+                style={{ backgroundColor: accentHex }}
+              >
+                Buscar
+              </button>
+            </form>
+
+            {/* Lista desplegable de sugerencias mientras escribe */}
+            {hasQuery && (
+              <div className="mt-2 max-h-72 overflow-y-auto rounded-lg border border-white/12 bg-[#0D0D14] divide-y divide-white/[0.07]">
+                {searchResults.length === 0 ? (
+                  <div className="px-4 py-3 text-xs text-[#9E9A90]">
+                    No hay fragancias que coincidan con «{searchQuery.trim()}».
+                  </div>
+                ) : (
+                  searchResults.slice(0, 6).map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => handleChooseFragrance(item)}
+                      className="flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left transition-colors hover:bg-white/[0.07]"
+                    >
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-medium text-[#F7F4EC]">
+                          {item.name}
+                        </p>
+                        <p className="truncate text-xs text-[#9E9A90]">
+                          {item.collection} ·{' '}
+                          {item.gender === 'mujer' ? 'Femenino' : 'Masculino'}
+                        </p>
+                      </div>
+                      <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-[#E8C574]">
+                        Ver
+                        <ArrowUpRight className="h-3.5 w-3.5" />
+                      </span>
+                    </button>
+                  ))
+                )}
+              </div>
+            )}
+          </div>
         </div>
       )}
 
