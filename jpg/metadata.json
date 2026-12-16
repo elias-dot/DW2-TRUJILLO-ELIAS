@@ -1,0 +1,6 @@
+{
+  "name": "L'Atelier Gaultier · Scrollytelling Olfativo",
+  "description": "Experiencia editorial interactiva en 3D dedicada a cinco fragancias icónicas de Jean Paul Gaultier.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
