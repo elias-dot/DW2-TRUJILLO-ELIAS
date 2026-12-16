@@ -1,7 +1,6 @@
 import gsap from 'gsap';
 import { ScrollToPlugin } from 'gsap/ScrollToPlugin';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Search, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import CampaignVideoSection from './components/CampaignVideoSection';
 import CatalogSection from './components/CatalogSection';
@@ -42,24 +41,26 @@ export default function App() {
   const activeThemeFragrance =
     FRAGRANCES.find((f) => f.id === activeSpotlightId) ?? FRAGRANCES[0];
 
-  // Filtrado por texto (nombre, colección, género o notas si existen en el objeto)
   const filteredBySearch = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    if (!q) return FRAGRANCES;
+    if (!q) return [];
 
     return FRAGRANCES.filter((item) => {
+      const record = item as unknown as Record<string, unknown>;
       const textParts: string[] = [
         item.name ?? '',
         item.collection ?? '',
         item.gender ?? '',
-        item.subtitle ?? '',
-        item.description ?? '',
+        typeof record.subtitle === 'string' ? record.subtitle : '',
+        typeof record.description === 'string' ? record.description : '',
+        typeof record.concentration === 'string' ? record.concentration : '',
       ];
 
-      if (Array.isArray(item.notes)) {
-        textParts.push(...item.notes);
-      } else if (item.notes && typeof item.notes === 'object') {
-        textParts.push(...Object.values(item.notes).flat().map(String));
+      const notes = record.notes;
+      if (Array.isArray(notes)) {
+        textParts.push(...notes.map(String));
+      } else if (notes && typeof notes === 'object') {
+        textParts.push(...Object.values(notes).flat().map(String));
       }
 
       return textParts.join(' ').toLowerCase().includes(q);
@@ -79,13 +80,13 @@ export default function App() {
       } else {
         gsap.to(window, {
           duration: 0.95,
-          scrollTo: { y: el, offsetY: 56 },
+          scrollTo: { y: el, offsetY: 72 },
           ease: 'power3.inOut',
         });
       }
     };
 
-    requestAnimationFrame(runScroll);
+    requestAnimationFrame(() => requestAnimationFrame(runScroll));
   }, []);
 
   const handleDiscoverGender = useCallback(
@@ -114,7 +115,7 @@ export default function App() {
     [scrollToElement],
   );
 
-  const handleAdvisorSelect = useCallback(
+  const handleSelectFragrance = useCallback(
     (fragrance: FragranceItem) => {
       setGenderFilter('all');
       setCollectionFilter('all');
@@ -141,7 +142,6 @@ export default function App() {
     [],
   );
 
-  // Track active spotlight and section on scroll for dynamic background lighting & nav underline
   useEffect(() => {
     let rafPending = false;
 
@@ -197,7 +197,6 @@ export default function App() {
     return () => window.removeEventListener('scroll', onScroll);
   }, [genderFilter]);
 
-  // Initial Hero Split text reveal
   useEffect(() => {
     const prefersReduced = window.matchMedia(
       '(prefers-reduced-motion: reduce)',
@@ -223,7 +222,6 @@ export default function App() {
       ref={rootRef}
       className="relative min-h-screen w-full overflow-x-hidden text-[#F4F1EA]"
     >
-      {/* Dynamic Ambient Background Layer transitioning smoothly per fragrance */}
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 -z-10 transition-colors duration-1000 ease-out"
@@ -240,18 +238,19 @@ export default function App() {
         />
       </div>
 
-      {/* Top Navigation */}
       <TopNav
         activeNav={activeNav}
         accentHex={activeThemeFragrance.theme.accentHex}
+        searchQuery={searchQuery}
+        searchResults={filteredBySearch}
+        onSearchChange={setSearchQuery}
+        onSelectSearchResult={handleSelectFragrance}
         onNavigate={handleTopNavigate}
       />
 
       <main className="relative z-10 w-full">
-        {/* 1. Hero Split 50/50 (Mujer / Hombre) */}
         <HeroSplit onDiscoverGender={handleDiscoverGender} />
 
-        {/* 2. Scrollytelling Spotlights with GSAP Parallax & Text Reveals */}
         <ScrollytellingSection
           fragrances={FRAGRANCES}
           genderFilter={genderFilter}
@@ -265,39 +264,6 @@ export default function App() {
           onJumpToCatalog={() => scrollToElement('colecciones')}
         />
 
-        {/* Buscador rápido antes del catálogo */}
-        <div className="mx-auto w-full max-w-6xl px-6 pt-12 md:px-12 lg:px-20">
-          <div className="relative flex items-center">
-            <Search className="pointer-events-none absolute left-4 h-4 w-4 text-[#D6D1C7]/70" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Buscar fragancia (ej. Le Male, Scandal, Divine, vainilla)..."
-              aria-label="Buscar fragancia"
-              className="w-full rounded-none border border-white/15 bg-black/45 py-3 pl-11 pr-10 text-sm text-[#F4F1EA] placeholder-[#8E8A80] backdrop-blur-md transition-colors focus:border-[#E8C574] focus:outline-none"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery('')}
-                aria-label="Limpiar búsqueda"
-                className="absolute right-3 p-1 text-[#8E8A80] transition-colors hover:text-white"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            )}
-          </div>
-          {searchQuery.trim() !== '' && (
-            <p className="mt-2 text-xs text-[#D6D1C7]/80">
-              {filteredBySearch.length === 0
-                ? `No se encontraron resultados para "${searchQuery.trim()}".`
-                : `${filteredBySearch.length} coincidencia(s) para "${searchQuery.trim()}".`}
-            </p>
-          )}
-        </div>
-
-        {/* 3. Full Men & Women Fragrance Catalog with Multi-Filter & Custom Image Support */}
         <CatalogSection
           genderFilter={genderFilter}
           onChangeGender={setGenderFilter}
@@ -308,13 +274,11 @@ export default function App() {
           onRequestCustomImage={(id) => setEditingFragranceId(id)}
         />
 
-        {/* 4. Campaign Film / Video Showcase */}
         <CampaignVideoSection />
 
-        {/* 5. Interactive Olfactory Recommendation Assistant */}
         <OlfactoryAdvisor
           customImages={customImages}
-          onSelectFragrance={handleAdvisorSelect}
+          onSelectFragrance={handleSelectFragrance}
         />
       </main>
 
@@ -331,7 +295,6 @@ export default function App() {
         onClose={() => setEditingFragranceId(null)}
       />
 
-      {/* Quiet Editorial Footer */}
       <footer className="relative z-10 w-full border-t border-white/[0.08] bg-[#050508] px-6 py-8 md:px-12 lg:px-20">
         <div className="flex flex-col items-start justify-between gap-4 text-xs text-[#8E8A80] sm:flex-row sm:items-center">
           <div>
