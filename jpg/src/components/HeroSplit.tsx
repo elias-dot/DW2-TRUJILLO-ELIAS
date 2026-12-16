@@ -9,28 +9,14 @@ interface HeroSplitProps {
 
 export default function HeroSplit({
   onDiscoverGender,
-  lockScrollUntilChoice = true,
 }: HeroSplitProps) {
   const [pointer, setPointer] = useState({ x: 0, y: 0 });
   const [hoveredSide, setHoveredSide] = useState<GenderCategory | null>(null);
-  const [hasChosen, setHasChosen] = useState<boolean>(false);
 
   useEffect(() => {
-    if (!lockScrollUntilChoice || hasChosen) {
-      document.documentElement.style.overflow = '';
-      document.body.style.overflow = '';
-      return;
-    }
-
-    window.scrollTo(0, 0);
-    document.documentElement.style.overflow = 'hidden';
-    document.body.style.overflow = 'hidden';
-
-    return () => {
-      document.documentElement.style.overflow = '';
-      document.body.style.overflow = '';
-    };
-  }, [lockScrollUntilChoice, hasChosen]);
+    document.documentElement.style.overflow = '';
+    document.body.style.overflow = '';
+  }, []);
 
   useEffect(() => {
     const prefersReduced = window.matchMedia(
@@ -49,16 +35,13 @@ export default function HeroSplit({
   }, []);
 
   const handleSelectGender = (gender: GenderCategory) => {
-    setHasChosen(true);
-    document.documentElement.style.overflow = '';
-    document.body.style.overflow = '';
     onDiscoverGender(gender);
   };
 
   return (
     <section
       id="inicio"
-      className="relative grid min-h-screen w-screen grid-cols-1 overflow-hidden pt-16 lg:grid-cols-2 lg:pt-0"
+      className="relative grid min-h-screen w-full grid-cols-1 overflow-x-clip pt-16 lg:grid-cols-2 lg:pt-0"
     >
       {/* Left Half: FEMENINO */}
       <div
