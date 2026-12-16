@@ -1,7 +1,8 @@
 import gsap from 'gsap';
 import { ScrollToPlugin } from 'gsap/ScrollToPlugin';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Search, X } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import CampaignVideoSection from './components/CampaignVideoSection';
 import CatalogSection from './components/CatalogSection';
 import HeroSplit from './components/HeroSplit';
@@ -25,6 +26,7 @@ export default function App() {
   const [collectionFilter, setCollectionFilter] = useState<
     CollectionName | 'all'
   >('all');
+  const [searchQuery, setSearchQuery] = useState<string>('');
   const [activeNav, setActiveNav] = useState<string>('inicio');
   const [activeSpotlightId, setActiveSpotlightId] = useState<string>(
     FRAGRANCES[0].id,
@@ -39,6 +41,30 @@ export default function App() {
 
   const activeThemeFragrance =
     FRAGRANCES.find((f) => f.id === activeSpotlightId) ?? FRAGRANCES[0];
+
+  // Filtrado por texto (nombre, colección, género o notas si existen en el objeto)
+  const filteredBySearch = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return FRAGRANCES;
+
+    return FRAGRANCES.filter((item) => {
+      const textParts: string[] = [
+        item.name ?? '',
+        item.collection ?? '',
+        item.gender ?? '',
+        item.subtitle ?? '',
+        item.description ?? '',
+      ];
+
+      if (Array.isArray(item.notes)) {
+        textParts.push(...item.notes);
+      } else if (item.notes && typeof item.notes === 'object') {
+        textParts.push(...Object.values(item.notes).flat().map(String));
+      }
+
+      return textParts.join(' ').toLowerCase().includes(q);
+    });
+  }, [searchQuery]);
 
   const scrollToElement = useCallback((elementId: string) => {
     const prefersReduced = window.matchMedia(
@@ -59,7 +85,6 @@ export default function App() {
       }
     };
 
-    
     requestAnimationFrame(runScroll);
   }, []);
 
@@ -91,9 +116,9 @@ export default function App() {
 
   const handleAdvisorSelect = useCallback(
     (fragrance: FragranceItem) => {
-      // Ensure the fragrance is visible inside the catalog before scrolling
       setGenderFilter('all');
       setCollectionFilter('all');
+      setSearchQuery('');
       setHighlightedId(fragrance.id);
       setActiveSpotlightId(fragrance.id);
       scrollToElement(fragrance.id);
@@ -196,7 +221,7 @@ export default function App() {
   return (
     <div
       ref={rootRef}
-      className="relative min-h-screen w-screen overflow-x-hidden text-[#F4F1EA]"
+      className="relative min-h-screen w-full overflow-x-hidden text-[#F4F1EA]"
     >
       {/* Dynamic Ambient Background Layer transitioning smoothly per fragrance */}
       <div
@@ -222,7 +247,7 @@ export default function App() {
         onNavigate={handleTopNavigate}
       />
 
-      <main className="relative z-10 w-screen">
+      <main className="relative z-10 w-full">
         {/* 1. Hero Split 50/50 (Mujer / Hombre) */}
         <HeroSplit onDiscoverGender={handleDiscoverGender} />
 
@@ -239,6 +264,38 @@ export default function App() {
           onRequestCustomImage={(id) => setEditingFragranceId(id)}
           onJumpToCatalog={() => scrollToElement('colecciones')}
         />
+
+        {/* Buscador rápido antes del catálogo */}
+        <div className="mx-auto w-full max-w-6xl px-6 pt-12 md:px-12 lg:px-20">
+          <div className="relative flex items-center">
+            <Search className="pointer-events-none absolute left-4 h-4 w-4 text-[#D6D1C7]/70" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Buscar fragancia (ej. Le Male, Scandal, Divine, vainilla)..."
+              aria-label="Buscar fragancia"
+              className="w-full rounded-none border border-white/15 bg-black/45 py-3 pl-11 pr-10 text-sm text-[#F4F1EA] placeholder-[#8E8A80] backdrop-blur-md transition-colors focus:border-[#E8C574] focus:outline-none"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                aria-label="Limpiar búsqueda"
+                className="absolute right-3 p-1 text-[#8E8A80] transition-colors hover:text-white"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
+          </div>
+          {searchQuery.trim() !== '' && (
+            <p className="mt-2 text-xs text-[#D6D1C7]/80">
+              {filteredBySearch.length === 0
+                ? `No se encontraron resultados para "${searchQuery.trim()}".`
+                : `${filteredBySearch.length} coincidencia(s) para "${searchQuery.trim()}".`}
+            </p>
+          )}
+        </div>
 
         {/* 3. Full Men & Women Fragrance Catalog with Multi-Filter & Custom Image Support */}
         <CatalogSection
@@ -275,7 +332,7 @@ export default function App() {
       />
 
       {/* Quiet Editorial Footer */}
-      <footer className="relative z-10 w-screen border-t border-white/[0.08] bg-[#050508] px-6 py-8 md:px-12 lg:px-20">
+      <footer className="relative z-10 w-full border-t border-white/[0.08] bg-[#050508] px-6 py-8 md:px-12 lg:px-20">
         <div className="flex flex-col items-start justify-between gap-4 text-xs text-[#8E8A80] sm:flex-row sm:items-center">
           <div>
             <span className="font-display text-sm font-semibold text-[#D6D1C7]">
